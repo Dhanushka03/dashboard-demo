@@ -14,11 +14,12 @@ Dashboard-demo/
 
 ## Features
 
-- Next.js 16 with App Router
+- Next.js 15 with Pages Router
 - TypeScript
 - Tailwind CSS
 - Module Federation for micro-frontends
-- Dynamic component loading
+- Server-Side Rendering (SSR) support for remote components
+- Dynamic component loading with loading states
 
 ## Setup & Running
 
@@ -54,6 +55,26 @@ Access at: http://localhost:3000
    - Reports app exposes components in `next.config.ts`
    - Dashboard app consumes them using dynamic imports
    - Components are loaded from `http://localhost:3001`
+   - Supports both SSR and client-side rendering
+
+## Server-Side Rendering (SSR)
+
+This demo supports **Server-Side Rendering** for Module Federation components:
+
+- Remote components can be rendered on the server
+- Set `ssr: true` in dynamic imports to enable SSR:
+  ```typescript
+  const SalesReport = dynamic(() => import('reports/SalesReport'), {
+    ssr: true,  // Enables server-side rendering
+    loading: () => <div>Loading...</div>,
+  });
+  ```
+- The `next.config.ts` uses conditional paths for SSR vs client bundles:
+  ```typescript
+  reports: `reports@http://localhost:3001/_next/static/${isServer ? 'ssr' : 'chunks'}/remoteEntry.js`
+  ```
+- With SSR enabled, remote components are included in the initial HTML
+- Improves SEO and initial page load performance
 
 ## Components
 
@@ -77,8 +98,8 @@ Access at: http://localhost:3000
 
 ## Technologies
 
-- Next.js 16.0.3
-- React 19
+- Next.js 15.5.6
+- React 18
 - TypeScript
 - Tailwind CSS
 - @module-federation/nextjs-mf
